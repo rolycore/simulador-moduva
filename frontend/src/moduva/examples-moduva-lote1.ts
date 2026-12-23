@@ -125,7 +125,7 @@ void loop() {
   Serial.print(aPresionado ? "presionado" : "suelto");
   Serial.print("  B: ");
   Serial.print(bPresionado ? "presionado" : "suelto");
-  Serial.print("  Potenciómetro: ");
+  Serial.print("  Potenciometro: ");
   Serial.println(lectura);
 
   // TU TURNO: enciende un tercer LED solo cuando A y B estén presionados a la vez.

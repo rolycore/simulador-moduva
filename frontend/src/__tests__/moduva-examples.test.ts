@@ -181,4 +181,10 @@ describe('proyectos de partida MODUVA', () => {
   it('los proyectos sin lección conservan su id antiguo y siguen abriendo', () => {
     for (const id of HUERFANOS) expect(getExampleById(id), id).toBeDefined();
   });
+  it('el Monitor Serial del Uno muestra los bytes como latin1: sus textos impresos no llevan tildes ni ñ', () => {
+    for (const e of moduvaExamples.filter(e => e.boardType === 'arduino-uno')) {
+      const textos = [...e.code.matchAll(/Serial\.(?:print|println)\(\s*"([^"]*)"/g)].map(m => m[1]);
+      for (const t of textos) expect(t, `${e.id}: "${t}"`).toMatch(/^[\x20-\x7e]*$/);
+    }
+  });
 });
