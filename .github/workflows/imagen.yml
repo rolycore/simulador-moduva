@@ -18,7 +18,8 @@ on:
 #   - no se pone la etiqueta org.opencontainers.image.source (tampoco en el
 #     Dockerfile ni con metadata-action: se usan etiquetas escritas a mano);
 #   - antes de la imagen real se publica una imagen de prueba mínima con el mismo
-#     nombre y se comprueba que un visitante anónimo NO puede leerla.
+#     nombre y se comprueba que un visitante anónimo NO puede leerla
+#     (scripts/comprobar-paquete-privado.sh: solo pasa con un rechazo explícito).
 
 env:
   REGISTRY: ghcr.io
@@ -32,6 +33,9 @@ jobs:
       contents: read
 
     steps:
+      - name: Descargar el código (trae el script de comprobación)
+        uses: actions/checkout@v4
+
       - name: Comprobar que existe el secreto GHCR_TOKEN
         env:
           GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
@@ -68,19 +72,7 @@ jobs:
           tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:prueba
 
       - name: Comprobar que un visitante anónimo no puede leerla
-        run: |
-          set -u
-          nombre="${IMAGE_NAME}"
-          token=$(curl -fsS "https://ghcr.io/token?service=ghcr.io&scope=repository:${nombre}:pull" | python3 -c 'import sys, json; print(json.load(sys.stdin).get("token", ""))')
-          estado=$(curl -s -o /dev/null -w '%{http_code}' \
-            -H "Authorization: Bearer ${token}" \
-            -H 'Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.oci.image.index.v1+json' \
-            "https://ghcr.io/v2/${nombre}/manifests/prueba")
-          echo "Lectura anónima del manifiesto: HTTP ${estado}"
-          if [ "${estado}" = "200" ]; then
-            echo "::error::El paquete es PÚBLICO. No se publica la imagen real. Cámbialo a privado en la página del paquete (o revisa que no esté vinculado al repositorio) y vuelve a ejecutar."
-            exit 1
-          fi
+        run: bash scripts/comprobar-paquete-privado.sh "$IMAGE_NAME" prueba
 
   imagen:
     needs: prueba-privada
@@ -127,16 +119,4 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Comprobar que la imagen real tampoco es pública
-        run: |
-          set -u
-          nombre="${IMAGE_NAME}"
-          token=$(curl -fsS "https://ghcr.io/token?service=ghcr.io&scope=repository:${nombre}:pull" | python3 -c 'import sys, json; print(json.load(sys.stdin).get("token", ""))')
-          estado=$(curl -s -o /dev/null -w '%{http_code}' \
-            -H "Authorization: Bearer ${token}" \
-            -H 'Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.oci.image.index.v1+json' \
-            "https://ghcr.io/v2/${nombre}/manifests/moduva")
-          echo "Lectura anónima del manifiesto: HTTP ${estado}"
-          if [ "${estado}" = "200" ]; then
-            echo "::error::La imagen real quedó PÚBLICA. Cámbiala a privada en la página del paquete."
-            exit 1
-          fi
+        run: bash scripts/comprobar-paquete-privado.sh "$IMAGE_NAME" moduva
