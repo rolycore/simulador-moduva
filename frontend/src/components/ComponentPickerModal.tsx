@@ -38,6 +38,8 @@ import { isProBoardKind } from '../lib/proBoardGate';
 import { matchesSearch } from '../utils/searchMatch';
 import { isLibraryChip, libraryChipDefaults } from '../utils/savedPartDefaults';
 import { boardSearchKeywords } from '../data/componentSearchKeywords';
+import { MODUVA_MODE } from '../moduva/config';
+import { isKitBoard, limitToKit } from '../moduva/kit';
 import {
   SUBCATEGORIES,
   categoryKey,
@@ -368,6 +370,7 @@ export const ComponentPickerModal: React.FC<ComponentPickerModalProps> = ({
     // metadata: saved projects that already placed one must keep rendering.
     components = components.filter((c) => !UNSIMULATED_BOARD_SHELLS.has(c.id));
     components = components.filter((c) => !GESTURE_ONLY_COMPONENTS.has(c.id));
+    components = limitToKit(components); // modo MODUVA: solo las piezas del kit
 
     // Maker-first ordering: most users reach for a sensor, an LED or a
     // display far more often than a bare transistor or a 74HC gate, so
@@ -395,7 +398,8 @@ export const ComponentPickerModal: React.FC<ComponentPickerModalProps> = ({
 
   // Boards list: static OSS kinds + overlay-registered boards (proBoardRegistry).
   const allBoards = useMemo(() => {
-    return [...ALL_BOARDS, ...(listProBoards().map((d) => d.kind) as BoardKind[])];
+    return [...ALL_BOARDS, ...(listProBoards().map((d) => d.kind) as BoardKind[])]
+      .filter((k) => !MODUVA_MODE || isKitBoard(k)); // modo MODUVA: solo Uno y ESP32
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [proBoardsVersion]);
 
@@ -403,7 +407,7 @@ export const ComponentPickerModal: React.FC<ComponentPickerModalProps> = ({
   // hidden automatically in any build whose registry has the real component
   // (the hosted overlay merges it in) — same contract as VISIBLE_BOARD_ADS.
   const visibleComponentAds = useMemo(() => {
-    if (isLoading) return [];
+    if (isLoading || MODUVA_MODE) return [];
     // An ad has no metadata object, so it is matched on its own category
     // against whichever branch the rail has selected.
     const selectedCat = selectedKey.startsWith('cat:')
@@ -442,7 +446,7 @@ export const ComponentPickerModal: React.FC<ComponentPickerModalProps> = ({
   );
 
   const matchingBoardAds = useMemo(
-    () => visibleBoardAds().filter((ad) => matchesSearch(searchQuery, [ad.label])),
+    () => (MODUVA_MODE ? [] : visibleBoardAds().filter((ad) => matchesSearch(searchQuery, [ad.label]))),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [searchQuery, proBoardsVersion],
   );

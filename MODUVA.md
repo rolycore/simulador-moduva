@@ -25,7 +25,8 @@ Regla: en archivos del original solo se hacen ediciones mínimas de una línea (
 
 | Archivo del original | Edición |
 |---|---|
-| (se completa a medida que se avanza) | |
+| `frontend/src/components/ComponentPickerModal.tsx` | Cinco líneas: importar `MODUVA_MODE`, `limitToKit` e `isKitBoard`; filtrar piezas y placas, y ocultar los anuncios de pago cuando el modo MODUVA está activo. |
+| (se añaden más filas a medida que se avanza) | |
 
 ## Remotos y ramas
 
@@ -52,6 +53,7 @@ Medida en Windows antes de cualquier cambio MODUVA (commit `105e718` del origina
 - 679 archivos: 626 pasan, 27 fallan y 12 se omiten.
 - 8776 pruebas: 8572 pasan, 86 fallan y 62 se omiten.
 - Los archivos que ya fallaban (27 según vitest; la lista incluye uno más con error de carga) están en [docs/moduva/baseline-fallos.txt](docs/moduva/baseline-fallos.txt) (pruebas de ngspice/WASM, binarios nativos y `spawn` en Windows). Un cambio MODUVA no debe añadir archivos a esa lista.
+- El número de archivos que fallan depende de la carga de la máquina: una segunda corrida completa dio 15 archivos fallidos (las pruebas lentas de ngspice agotan el tiempo cuando hay otra carga). Antes de dar por rota una prueba, ejecutarla sola con `npx vitest run <archivo>`.
 - Aviso: vitest reescribe `frontend/src/__tests__/__snapshots__/examples-netlist-snapshot.test.ts.snap` al ejecutarse. Hacer `git checkout` de ese archivo después de cada corrida completa.
 
 ## Instalación local
