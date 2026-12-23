@@ -1,0 +1,66 @@
+# Simulador MODUVA (fork de Velxio)
+
+Este repositorio es un fork de [Velxio](https://github.com/davidmonterocrespo24/velxio) (licencia AGPLv3) adaptado a la plataforma educativa MODUVA. Toda modificación se publica bajo la misma licencia. El código fuente de este fork debe ser accesible desde la interfaz del simulador (enlace "Código fuente").
+
+## Qué cambia respecto al original
+
+El "modo MODUVA" se activa al compilar con `VITE_MODUVA_MODE=true`. En ese modo:
+
+- La paleta se limita a las piezas del kit de MODUVA y a las placas Arduino Uno R3 y ESP32.
+- La interfaz arranca en español, sin noticias, sin analítica y sin enlaces comerciales.
+- Se incluyen los proyectos de partida de las lecciones (`moduva-mco-NN-lNN`, `moduva-min-NN-lNN`).
+- El simulador puede incrustarse en MODUVA mediante `Content-Security-Policy: frame-ancestors`.
+
+## Dónde viven los cambios propios
+
+Para que las actualizaciones del original no generen conflictos, los cambios se concentran en:
+
+- `frontend/src/moduva/`: configuración del modo MODUVA, lista de piezas del kit, ejemplos de las lecciones y marca.
+- `frontend/src/__tests__/moduva-*.test.ts*`: pruebas de lo anterior.
+- `docker/` (nginx, entrypoint) y `deploy/`: incrustación, límites de consumo y despliegue en AWS.
+- `scripts/` con prefijo o carpeta propia: medición de capacidad, validación de cabeceras y compilación de ejemplos.
+- `docs/moduva/`: tabla de piezas del kit y claves para docentes.
+
+Regla: en archivos del original solo se hacen ediciones mínimas de una línea (por ejemplo registrar `moduvaExamples` en `frontend/src/data/examples.ts` o filtrar la paleta en `ComponentPickerModal.tsx`). Cada una de esas ediciones se anota aquí:
+
+| Archivo del original | Edición |
+|---|---|
+| (se completa a medida que se avanza) | |
+
+## Remotos y ramas
+
+- `upstream`: repositorio original de Velxio.
+- `origin`: este fork público (se añade cuando se publica).
+- Rama de trabajo: `moduva`.
+
+## Cómo actualizar con el original
+
+```bash
+git fetch upstream
+git switch moduva
+git merge upstream/master
+cd frontend && npx vitest run     # compara con la línea base de abajo
+node ../scripts/compile-moduva-examples.mjs http://127.0.0.1:<puerto>   # los 28 ejemplos deben compilar
+```
+
+Si el merge genera conflictos, casi siempre estarán en las ediciones de una línea de la tabla anterior: resolverlos conservando ambos lados.
+
+## Línea base de pruebas
+
+Medida en Windows antes de cualquier cambio MODUVA (commit `105e718` del original, 2026-12-22), con `cd frontend && npx vitest run`:
+
+- 679 archivos: 626 pasan, 27 fallan y 12 se omiten.
+- 8776 pruebas: 8572 pasan, 86 fallan y 62 se omiten.
+- Los archivos que ya fallaban (27 según vitest; la lista incluye uno más con error de carga) están en [docs/moduva/baseline-fallos.txt](docs/moduva/baseline-fallos.txt) (pruebas de ngspice/WASM, binarios nativos y `spawn` en Windows). Un cambio MODUVA no debe añadir archivos a esa lista.
+- Aviso: vitest reescribe `frontend/src/__tests__/__snapshots__/examples-netlist-snapshot.test.ts.snap` al ejecutarse. Hacer `git checkout` de ese archivo después de cada corrida completa.
+
+## Instalación local
+
+El original no versiona `package-lock.json` a propósito (fija binarios nativos por plataforma). Instalar con npm 11 desde Windows, no desde WSL ni contenedor:
+
+```bash
+cd frontend
+npx --yes npm@11.21.1 install
+```
+
+(`npm 10.9.9` falla con `Cannot read properties of null (reading 'edgesOut')` al resolver los peers de `vitest`.)
