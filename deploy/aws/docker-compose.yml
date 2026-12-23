@@ -1,0 +1,62 @@
+# Simulador MODUVA: despliegue en un servidor propio (por ejemplo, AWS).
+#
+# Todos los valores de consumo son variables de entorno con un valor por defecto,
+# para ajustarlos sin editar este archivo (ver README.md y sizing.md):
+#
+#   MODUVA_CPUS=4 MODUVA_MEM=6g MODUVA_ESP32_MAX=5 docker compose up -d
+#
+# Regla de sizing.md:  MODUVA_ESP32_MAX = min( floor(cpus / 0.8), floor((mem_GiB - 1.2) / 0.2) )
+services:
+  simulador:
+    image: ${MODUVA_IMAGE:-ghcr.io/rolycore/simulador-moduva:moduva}
+    container_name: simulador-moduva
+    restart: unless-stopped
+
+    # Topes de consumo. memswap_limit igual a mem_limit: sin intercambio a disco.
+    cpus: ${MODUVA_CPUS:-4}
+    mem_limit: ${MODUVA_MEM:-6g}
+    memswap_limit: ${MODUVA_MEM:-6g}
+    pids_limit: ${MODUVA_PIDS:-2048}
+
+    environment:
+      # Sin noticias ni peticiones salientes que no sean del proyecto.
+      VELXIO_NEWS: "off"
+      # Simulaciones ESP32 simultáneas; las que sobran reciben "capacidad llena".
+      VELXIO_ESP32_QEMU_MAX_INSTANCES: ${MODUVA_ESP32_MAX:-5}
+      # Orígenes que pueden incrustar el simulador (CSP frame-ancestors).
+      # Lista separada por espacios, sin comillas ni punto y coma.
+      MODUVA_FRAME_ANCESTORS: ${MODUVA_FRAME_ANCESTORS:-https://makerbulls-5s9l-omega.vercel.app http://localhost:4200}
+
+    # Solo escucha en el propio servidor: el proxy inverso con TLS (nginx, Caddy
+    # o un balanceador) es lo único que se publica a internet.
+    ports:
+      - "127.0.0.1:${MODUVA_PORT:-3080}:80"
+
+    # Persistente: sin estos volúmenes, cada reinicio repite la hora de
+    # descargas y compilación de ESP-IDF (ver sizing.md).
+    volumes:
+      - arduino-cores:/root/.arduino15
+      - arduino-libs:/root/Arduino
+      - ccache:/var/cache/ccache
+      - build:/var/lib/velxio-build
+      - datos:/app/data
+
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  arduino-cores:
+  arduino-libs:
+  ccache:
+  build:
+  datos:

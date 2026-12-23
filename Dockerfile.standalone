@@ -157,6 +157,10 @@ WORKDIR /app
 COPY frontend/ frontend/
 COPY scripts/ scripts/
 WORKDIR /app/frontend
+# MODUVA: build the simulator in MODUVA mode (kit-only palette, Spanish UI, no
+# commercial links). Pass --build-arg VITE_MODUVA_MODE=false for the stock build.
+ARG VITE_MODUVA_MODE=true
+ENV VITE_MODUVA_MODE=$VITE_MODUVA_MODE
 # Lock files aren't committed in this repo (they're gitignored) — see the
 # note in .gitignore. The `rm -f` below is defense-in-depth in case
 # someone runs `docker build .` from a tree where a local lock exists.
@@ -277,7 +281,7 @@ COPY backend/scripts/ ./scripts/
 # ours as the default_server (was Issue #108: users behind reverse proxies got
 # the "Welcome to nginx" page because the stock site claimed default_server).
 RUN rm -f /etc/nginx/sites-enabled/default
-COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY docker/nginx.conf /etc/nginx/moduva-default.conf.template
 
 # Copy built frontend assets from builder stage
 COPY --from=frontend-builder /app/frontend/dist /usr/share/nginx/html

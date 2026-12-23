@@ -30,7 +30,11 @@ Regla: en archivos del original solo se hacen ediciones mínimas de una línea (
 | `frontend/src/i18n/LocaleSync.tsx` | Con modo MODUVA: lleva las rutas sin prefijo de idioma a `/es/...` (no se cambió `DEFAULT_LOCALE`, que Velxio usa como inglés sin prefijo). |
 | `frontend/src/components/editor/EditorMenuBar.tsx` | Con modo MODUVA: el menú Ayuda solo trae Ejemplos y Código fuente. |
 | `frontend/src/utils/wokwiZip.ts` | El texto de `wokwi-project.txt` del ZIP exportado sale de `exportReadme()` (sin mención a velxio.dev en modo MODUVA). |
-| (se añaden más filas a medida que se avanza) | |
+| `frontend/src/data/examples.ts` | Dos líneas: importar `moduvaExamples` y esparcirlo en `exampleProjects`, para que los proyectos MODUVA salgan en `/example/:id`. |
+| `Dockerfile.standalone` | Copia `docker/nginx.conf` como plantilla (`/etc/nginx/moduva-default.conf.template`) y compila el frontend con `VITE_MODUVA_MODE=true` por defecto. |
+| `docker/nginx.conf` | Limita compilaciones (60/min por IP, ráfaga 30, solo `/api/compile/start`) y conexiones WebSocket, topa el cuerpo a 2 MB y cambia `X-Frame-Options` por `frame-ancestors` con el marcador `__MODUVA_FRAME_ANCESTORS__`. |
+| `docker/entrypoint.sh` | Antes de arrancar nginx valida `MODUVA_FRAME_ANCESTORS` (lista de caracteres permitidos), genera `default.conf` desde la plantilla con `sed` y ejecuta `nginx -t`. |
+| `.github/workflows/docker-publish.yml` (original) | No se usa en este fork: la imagen la publica `.github/workflows/imagen.yml` en `ghcr.io/<propietario>/simulador-moduva`. |
 
 ## Remotos y ramas
 

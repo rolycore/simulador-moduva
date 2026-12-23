@@ -106,6 +106,20 @@ UVICORN_PID=$!
 # Wait for backend to be healthy before starting nginx
 sleep 2
 
+# MODUVA: render the nginx config from its template. The only value injected is
+# MODUVA_FRAME_ANCESTORS (the origins allowed to embed the simulator in an
+# iframe, as a CSP frame-ancestors list). It is checked against a short
+# allow-list of characters so it cannot add nginx directives, and written
+# fresh at every start so a changed value takes effect on `docker restart`.
+MODUVA_FRAME_ANCESTORS="${MODUVA_FRAME_ANCESTORS:-'self'}"
+if ! printf '%s' "$MODUVA_FRAME_ANCESTORS" | grep -Eq "^[A-Za-z0-9:/. '*_-]+$"; then
+  echo "❌ MODUVA_FRAME_ANCESTORS has characters that are not allowed: use space-separated origins only"
+  exit 1
+fi
+sed "s|__MODUVA_FRAME_ANCESTORS__|${MODUVA_FRAME_ANCESTORS}|g" \
+  /etc/nginx/moduva-default.conf.template > /etc/nginx/conf.d/default.conf
+nginx -t
+
 # Start Nginx in the background (not exec — we need to monitor both)
 echo "🌐 Starting Nginx Web Server on port 80..."
 nginx -g "daemon off;" &
