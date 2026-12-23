@@ -4,7 +4,7 @@ Este archivo es solo para docentes. Aquí están las respuestas de los proyectos
 
 No lo enlaces desde la plataforma de estudiantes.
 
-## moduva-mco-01-l04 · Circuito con falla
+## moduva-m01-l02 · Circuito con falla (M01, lección 2)
 
 **Síntoma.** El programa es correcto (el pin 13 alterna HIGH y LOW cada 500 ms), pero el LED nunca enciende.
 

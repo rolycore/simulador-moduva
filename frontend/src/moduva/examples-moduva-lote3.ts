@@ -59,7 +59,10 @@ void loop() {
 }
 `;
 
-const MOTOR_DRIVER_CODIGO = `// Motor con driver L293D (MCO-06, lección 3)
+const MOTOR_DRIVER_CODIGO = `// Motor con driver L293D (M03, lección 1)
+// OJO: el robot real usa el driver DRV8833, no el L293D. El cableado cambia (el DRV8833
+// no tiene pin de habilitación: la velocidad se da con PWM en los pines de entrada).
+// Aquí se practica la idea con el L293D, que es el que ofrece el simulador.
 // Motor A del driver: EN1 en el pin 5 (velocidad con PWM), IN1 en el 7 e IN2 en el 8.
 // IN1 alto e IN2 bajo = adelante; al revés = atrás. Los LED de las salidas
 // OUT1 (adelante) y OUT2 (atrás) hacen de motor en el simulador.
@@ -250,7 +253,7 @@ void loop() {
 }
 `;
 
-const ULTRASONICO_CODIGO = `// Sensor ultrasónico HC-SR04 (MCO-09, lección 1)
+const ULTRASONICO_CODIGO = `// Sensor ultrasónico HC-SR04 (M02, lección 2)
 // TRIG en el pin 9 y ECHO en el pin 10.
 
 const int TRIG = 9;
@@ -285,7 +288,7 @@ void loop() {
 }
 `;
 
-const DECISIONES_CODIGO = `// Distancia y decisiones (MCO-09, lección 2)
+const DECISIONES_CODIGO = `// Distancia y decisiones (M02, lección 3)
 // HC-SR04: TRIG en el pin 9, ECHO en el 10.
 // LED verde (11): lejos, más de 30 cm. Amarillo (12): cerca, de 10 a 30 cm.
 // Rojo (13): muy cerca, menos de 10 cm.
@@ -330,7 +333,7 @@ void loop() {
 }
 `;
 
-const EVASOR_CODIGO = `// Robot evasor (MCO-09, lección 4)
+const EVASOR_CODIGO = `// Robot evasor (M04, lección 3)
 // HC-SR04: TRIG en el pin 12, ECHO en el 11.
 // Driver L293D: motor A = EN1 (5), IN1 (2), IN2 (3); motor B = EN2 (6), IN3 (4), IN4 (7).
 // En el simulador, un LED en cada salida OUT1..OUT4 hace de motor:
@@ -482,14 +485,14 @@ export const moduvaLote3: ExampleProject[] = [
     ],
   },
   {
-    id: 'moduva-mco-06-l03',
-    title: 'MCO-06 · Motor con driver L293D',
+    id: 'moduva-m03-l01',
+    title: 'M03-L1 · Motor con driver y PWM',
     description:
-      'El driver L293D controla un motor: el pin 5 fija la velocidad (PWM) y los pines 7 y 8 fijan el sentido. El simulador no trae motor DC, así que un LED verde en la salida OUT1 representa "adelante" y uno rojo en OUT2 "atrás". Reto: cambia la velocidad y agrega una aceleración gradual. Esperado: 2 s con el LED verde, pausa de 1 s, 2 s con el LED rojo y otra pausa, en bucle.',
+      'Nota: el robot real usa el driver DRV8833 y su cableado cambia; aquí se practica la idea con el L293D, el que ofrece el simulador. El driver L293D controla un motor: el pin 5 fija la velocidad (PWM) y los pines 7 y 8 fijan el sentido. El simulador no trae motor DC, así que un LED verde en la salida OUT1 representa "adelante" y uno rojo en OUT2 "atrás". Reto: cambia la velocidad y agrega una aceleración gradual. Esperado: 2 s con el LED verde, pausa de 1 s, 2 s con el LED rojo y otra pausa, en bucle.',
     category: 'robotics',
     difficulty: 'intermediate',
     boardType: 'arduino-uno',
-    tags: ['moduva', 'mco-06', 'arduino-uno', 'motor', 'l293d', 'pwm'],
+    tags: ['moduva', 'm03', 'arduino-uno', 'motor', 'l293d', 'drv8833', 'pwm'],
     code: MOTOR_DRIVER_CODIGO,
     components: [
       { type: 'wokwi-motor-driver-l293d', id: 'driver', x: 440, y: 80, properties: {} },
@@ -602,14 +605,14 @@ export const moduvaLote3: ExampleProject[] = [
     ],
   },
   {
-    id: 'moduva-mco-09-l01',
-    title: 'MCO-09 · Sensor ultrasónico HC-SR04',
+    id: 'moduva-m02-l02',
+    title: 'M02-L2 · Sensor ultrasónico HC-SR04',
     description:
       'Un sensor HC-SR04 mide la distancia a un objeto y la muestra en el Monitor Serial. Reto: cambia la distancia del sensor haciendo clic en él, observa cómo cambia la lectura y agrega la distancia en pulgadas. Esperado: la lectura en centímetros coincide con la distancia configurada en el sensor.',
     category: 'sensors',
     difficulty: 'beginner',
     boardType: 'arduino-uno',
-    tags: ['moduva', 'mco-09', 'arduino-uno', 'hc-sr04', 'ultrasonico', 'serial'],
+    tags: ['moduva', 'm02', 'arduino-uno', 'hc-sr04', 'ultrasonico', 'serial'],
     code: ULTRASONICO_CODIGO,
     components: [
       { type: 'wokwi-hc-sr04', id: 'sensor', x: 440, y: 120, properties: { distance: '40' } },
@@ -622,14 +625,14 @@ export const moduvaLote3: ExampleProject[] = [
     ],
   },
   {
-    id: 'moduva-mco-09-l02',
-    title: 'MCO-09 · Distancia y decisiones',
+    id: 'moduva-m02-l03',
+    title: 'M02-L3 · Distancia y decisiones',
     description:
       'El HC-SR04 mide la distancia y tres LED indican la zona: verde (lejos, más de 30 cm), amarillo (cerca, de 10 a 30 cm) y rojo (muy cerca, menos de 10 cm). Reto: cambia la distancia del sensor y ajusta los límites con tus propios valores. Esperado: siempre hay un solo LED encendido, según la distancia configurada.',
     category: 'sensors',
     difficulty: 'intermediate',
     boardType: 'arduino-uno',
-    tags: ['moduva', 'mco-09', 'arduino-uno', 'hc-sr04', 'led', 'condicionales'],
+    tags: ['moduva', 'm02', 'arduino-uno', 'hc-sr04', 'led', 'condicionales'],
     code: DECISIONES_CODIGO,
     components: [
       { type: 'wokwi-hc-sr04', id: 'sensor', x: 440, y: 20, properties: { distance: '40' } },
@@ -657,14 +660,14 @@ export const moduvaLote3: ExampleProject[] = [
     ],
   },
   {
-    id: 'moduva-mco-09-l04',
-    title: 'MCO-09 · Robot evasor',
+    id: 'moduva-m04-l03',
+    title: 'M04-L3 · Robot evasor',
     description:
       'Un robot que avanza y esquiva obstáculos con un HC-SR04 y un driver L293D para dos motores. El simulador no trae motores ni chasis: cuatro LED en las salidas del driver los representan (verde = rueda adelante, rojo = rueda atrás; izquierda en OUT1 y OUT2, derecha en OUT3 y OUT4). Reto: acerca un obstáculo con el sensor y haz que el giro sea al azar. Esperado: con el camino libre los dos LED verdes están encendidos; con un obstáculo a menos de 20 cm el robot se detiene, retrocede 0,6 s y gira 0,5 s.',
     category: 'robotics',
     difficulty: 'advanced',
     boardType: 'arduino-uno',
-    tags: ['moduva', 'mco-09', 'arduino-uno', 'robot', 'hc-sr04', 'l293d'],
+    tags: ['moduva', 'm04', 'arduino-uno', 'robot', 'hc-sr04', 'l293d'],
     code: EVASOR_CODIGO,
     components: [
       { type: 'wokwi-hc-sr04', id: 'sensor', x: 440, y: 330, properties: { distance: '100' } },

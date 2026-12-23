@@ -8,7 +8,7 @@ El "modo MODUVA" se activa al compilar con `VITE_MODUVA_MODE=true`. En ese modo:
 
 - La paleta se limita a las piezas del kit de MODUVA y a las placas Arduino Uno R3 y ESP32.
 - La interfaz arranca en español, sin noticias, sin analítica y sin enlaces comerciales.
-- Se incluyen los proyectos de partida de las lecciones (`moduva-mco-NN-lNN`, `moduva-min-NN-lNN`).
+- Se incluyen los proyectos de partida de las lecciones (`moduva-mNN-lNN`: módulo y lección, iguales en las rutas MCO y MIN; los proyectos sin lección conservan `moduva-mco-NN-lNN` o `moduva-min-NN-lNN`).
 - El simulador puede incrustarse en MODUVA mediante `Content-Security-Policy: frame-ancestors`.
 
 ## Dónde viven los cambios propios

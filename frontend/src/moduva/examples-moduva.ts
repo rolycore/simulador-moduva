@@ -2,8 +2,10 @@
  * Proyectos de partida de las lecciones de MODUVA.
  *
  * Cada proyecto se abre en el simulador con /es/example/<id>. El id
- * (moduva-mco-02-l03) es el contrato con la plataforma: la lección MCO-02-L03
- * apunta a este ejemplo. Reglas de contenido:
+ * (moduva-m02-l01) es el contrato con la plataforma: las lecciones MCO-02-L01 y
+ * MIN-02-L01 (mismo módulo y lección en ambas rutas) apuntan a este ejemplo.
+ * Los 15 ids de catalogo-ids.json son los vinculados a una lección; los demás
+ * proyectos conservan su id antiguo (moduva-mco-NN-lNN) y no están enlazados. Reglas de contenido:
  *   - La descripción plantea el reto ("Reto: ...") y dice qué se espera ver.
  *   - El sketch funciona tal como está y deja una zona "TU TURNO" para ampliarlo.
  *   - Solo piezas del kit (ver ./kit.ts y docs/moduva/PARTES.md).
@@ -14,7 +16,7 @@ import { moduvaLote2 } from './examples-moduva-lote2.ts';
 import { moduvaLote3 } from './examples-moduva-lote3.ts';
 import { moduvaEsp32 } from './examples-moduva-esp32.ts';
 
-const SEMAFORO_CODIGO = `// Semáforo de tres LED (MCO-02, lección 3)
+const SEMAFORO_CODIGO = `// Semáforo de tres LED (M02, lección 1)
 // Rojo en el pin 13, amarillo en el 12 y verde en el 11.
 
 const int ROJO = 13;
@@ -45,14 +47,14 @@ void loop() {
 
 const semaforo: ExampleProject[] = [
   {
-    id: 'moduva-mco-02-l03',
-    title: 'MCO-02 · Salidas digitales: semáforo',
+    id: 'moduva-m02-l01',
+    title: 'M02-L1 · El semáforo como decisión',
     description:
       'Un semáforo con tres LED y tres resistencias de 220 Ω. Reto: cambia los tiempos y agrega un parpadeo del amarillo antes del rojo. Esperado: verde 3 s, amarillo 1 s y rojo 3 s, en ese orden y en bucle.',
     category: 'basics',
     difficulty: 'beginner',
     boardType: 'arduino-uno',
-    tags: ['moduva', 'mco-02', 'arduino-uno', 'led'],
+    tags: ['moduva', 'm02', 'arduino-uno', 'led'],
     code: SEMAFORO_CODIGO,
     components: [
       { type: 'wokwi-led', id: 'led-rojo', x: 500, y: 100, properties: { color: 'red', pin: 13 } },
@@ -76,7 +78,7 @@ const semaforo: ExampleProject[] = [
   },
 ];
 
-/** Los 28 proyectos de partida, en el orden del currículo. Lotes por archivo para mantenerlos manejables. */
+/** Los 30 proyectos de partida: 15 vinculados a una lección (moduva-mNN-lNN) y 15 sin lección. Lotes por archivo para mantenerlos manejables. */
 export const moduvaExamples: ExampleProject[] = [
   ...moduvaLote1,
   ...semaforo,

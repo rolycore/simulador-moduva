@@ -1,10 +1,10 @@
 /**
- * Proyectos de partida, lote 1: MCO-01 a MCO-03 (Arduino Uno).
+ * Proyectos de partida, lote 1: M01 (Arduino Uno).
  * Reglas de contenido en ./examples-moduva.ts.
  */
 import type { ExampleProject } from '../data/examples';
 
-const PRIMER_LED_CODIGO = `// Primer LED en la protoboard (MCO-01, lección 2)
+const PRIMER_LED_CODIGO = `// Primer LED en la protoboard (M01, lección 3)
 // El pin 13 entrega 5 V; la resistencia de 220 Ω protege al LED.
 
 const int LED = 13;
@@ -23,7 +23,7 @@ void loop() {
 }
 `;
 
-const CIRCUITO_FALLA_CODIGO = `// Circuito con una falla (MCO-01, lección 4)
+const CIRCUITO_FALLA_CODIGO = `// Circuito con una falla (M01, lección 2)
 // El programa está bien: el LED debería parpadear una vez por segundo.
 
 const int LED = 13;
@@ -92,14 +92,16 @@ void loop() {
 }
 `;
 
-const PULL_UP_DOWN_CODIGO = `// Pulsadores pull-up y pull-down (MCO-03, lección 1)
+const PULL_UP_DOWN_CODIGO = `// Pulsadores y potenciómetro (M01, lección 4)
 // Pulsador A: pin 2 con resistencia interna (pull-up). Presionado = LOW.
 // Pulsador B: pin 3 con resistencia externa de 10 kΩ a GND (pull-down). Presionado = HIGH.
+// Potenciómetro en A0: controla el brillo del LED amarillo (pin 9, PWM).
 
 const int BOTON_A = 2;
 const int BOTON_B = 3;
 const int LED_A = 13;
 const int LED_B = 12;
+const int LED_BRILLO = 9;
 
 void setup() {
   Serial.begin(9600);
@@ -107,19 +109,24 @@ void setup() {
   pinMode(BOTON_B, INPUT);
   pinMode(LED_A, OUTPUT);
   pinMode(LED_B, OUTPUT);
+  pinMode(LED_BRILLO, OUTPUT);
 }
 
 void loop() {
   bool aPresionado = (digitalRead(BOTON_A) == LOW);
   bool bPresionado = (digitalRead(BOTON_B) == HIGH);
+  int lectura = analogRead(A0);
 
   digitalWrite(LED_A, aPresionado ? HIGH : LOW);
   digitalWrite(LED_B, bPresionado ? HIGH : LOW);
+  analogWrite(LED_BRILLO, map(lectura, 0, 1023, 0, 255));
 
   Serial.print("A: ");
   Serial.print(aPresionado ? "presionado" : "suelto");
   Serial.print("  B: ");
-  Serial.println(bPresionado ? "presionado" : "suelto");
+  Serial.print(bPresionado ? "presionado" : "suelto");
+  Serial.print("  Potenciómetro: ");
+  Serial.println(lectura);
 
   // TU TURNO: enciende un tercer LED solo cuando A y B estén presionados a la vez.
   delay(200);
@@ -164,14 +171,14 @@ void loop() {
 
 export const moduvaLote1: ExampleProject[] = [
   {
-    id: 'moduva-mco-01-l02',
-    title: 'MCO-01 · Protoboard y primer LED',
+    id: 'moduva-m01-l03',
+    title: 'M01-L3 · Protoboard y primer LED',
     description:
       'Un LED con su resistencia de 220 Ω armado sobre la protoboard y conectado al pin 13. Reto: sigue el recorrido de la corriente desde el pin 13 hasta GND y cambia el tiempo de parpadeo. Esperado: el LED enciende 1 s y se apaga 1 s, en bucle.',
     category: 'basics',
     difficulty: 'beginner',
     boardType: 'arduino-uno',
-    tags: ['moduva', 'mco-01', 'arduino-uno', 'led', 'protoboard'],
+    tags: ['moduva', 'm01', 'arduino-uno', 'led', 'protoboard'],
     code: PRIMER_LED_CODIGO,
     components: [
       { type: 'wokwi-breadboard', id: 'protoboard', x: 420, y: 60, properties: {} },
@@ -188,14 +195,14 @@ export const moduvaLote1: ExampleProject[] = [
     ],
   },
   {
-    id: 'moduva-mco-01-l04',
-    title: 'MCO-01 · Circuito con falla',
+    id: 'moduva-m01-l02',
+    title: 'M01-L2 · Circuito con falla',
     description:
       'Este circuito debería hacer parpadear el LED del pin 13 una vez por segundo, pero el LED no enciende nunca. El programa no tiene errores. Reto: revisa el cableado pieza por pieza, encuentra qué está mal y corrígelo. Esperado: cuando lo arregles, el LED parpadea 0,5 s encendido y 0,5 s apagado.',
     category: 'basics',
     difficulty: 'beginner',
     boardType: 'arduino-uno',
-    tags: ['moduva', 'mco-01', 'arduino-uno', 'led', 'diagnostico'],
+    tags: ['moduva', 'm01', 'arduino-uno', 'led', 'diagnostico'],
     code: CIRCUITO_FALLA_CODIGO,
     components: [
       { type: 'wokwi-resistor', id: 'r-led', x: 360, y: 110, properties: { value: '220' } },
@@ -251,14 +258,14 @@ export const moduvaLote1: ExampleProject[] = [
     ],
   },
   {
-    id: 'moduva-mco-03-l01',
-    title: 'MCO-03 · Pulsadores pull-up y pull-down',
+    id: 'moduva-m01-l04',
+    title: 'M01-L4 · Pulsadores y potenciómetro',
     description:
-      'Dos pulsadores leídos de dos maneras: el A con la resistencia interna del Arduino (pull-up, pin 2) y el B con una resistencia externa de 10 kΩ a GND (pull-down, pin 3). Reto: abre el Monitor Serial, presiona cada pulsador y explica por qué uno lee LOW y el otro HIGH al presionarse. Esperado: el LED de cada pulsador enciende solo mientras se mantiene presionado, y el monitor muestra "presionado" o "suelto".',
+      'Dos pulsadores leídos de dos maneras: el A con la resistencia interna del Arduino (pull-up, pin 2) y el B con una resistencia externa de 10 kΩ a GND (pull-down, pin 3). Además, un potenciómetro en A0 controla el brillo de un LED amarillo con PWM (pin 9). Reto: abre el Monitor Serial, presiona cada pulsador y explica por qué uno lee LOW y el otro HIGH al presionarse; luego gira el potenciómetro y observa la lectura. Esperado: el LED de cada pulsador enciende solo mientras se mantiene presionado, el LED amarillo brilla más al girar el potenciómetro y el monitor muestra "presionado" o "suelto" y la lectura de 0 a 1023.',
     category: 'basics',
     difficulty: 'beginner',
     boardType: 'arduino-uno',
-    tags: ['moduva', 'mco-03', 'arduino-uno', 'pulsador', 'pull-up', 'pull-down', 'serial'],
+    tags: ['moduva', 'm01', 'arduino-uno', 'pulsador', 'pull-up', 'pull-down', 'potenciometro', 'serial'],
     code: PULL_UP_DOWN_CODIGO,
     components: [
       { type: 'wokwi-pushbutton', id: 'boton-a', x: 420, y: 60, properties: { color: 'green' } },
@@ -268,6 +275,9 @@ export const moduvaLote1: ExampleProject[] = [
       { type: 'wokwi-resistor', id: 'r-led-b', x: 560, y: 160, properties: { value: '220' } },
       { type: 'wokwi-led', id: 'led-a', x: 700, y: 60, properties: { color: 'green', pin: 13 } },
       { type: 'wokwi-led', id: 'led-b', x: 700, y: 150, properties: { color: 'blue', pin: 12 } },
+      { type: 'wokwi-potentiometer', id: 'pot', x: 420, y: 380, properties: { value: 512 } },
+      { type: 'wokwi-resistor', id: 'r-led-brillo', x: 560, y: 390, properties: { value: '220' } },
+      { type: 'wokwi-led', id: 'led-brillo', x: 700, y: 380, properties: { color: 'yellow', pin: 9 } },
     ],
     wires: [
       { id: 'c-a-pin', start: { componentId: 'arduino-uno', pinName: '2' }, end: { componentId: 'boton-a', pinName: '1.l' }, color: '#22aaff' },
@@ -282,6 +292,12 @@ export const moduvaLote1: ExampleProject[] = [
       { id: 'c-led-b', start: { componentId: 'r-led-b', pinName: '2' }, end: { componentId: 'led-b', pinName: 'A' }, color: '#22aaff' },
       { id: 'c-led-a-gnd', start: { componentId: 'led-a', pinName: 'C' }, end: { componentId: 'arduino-uno', pinName: 'GND' }, color: '#000000' },
       { id: 'c-led-b-gnd', start: { componentId: 'led-b', pinName: 'C' }, end: { componentId: 'arduino-uno', pinName: 'GND' }, color: '#000000' },
+      { id: 'c-pot-vcc', start: { componentId: 'pot', pinName: 'VCC' }, end: { componentId: 'arduino-uno', pinName: '5V' }, color: '#ff0000' },
+      { id: 'c-pot-gnd', start: { componentId: 'pot', pinName: 'GND' }, end: { componentId: 'arduino-uno', pinName: 'GND' }, color: '#000000' },
+      { id: 'c-pot-sig', start: { componentId: 'pot', pinName: 'SIG' }, end: { componentId: 'arduino-uno', pinName: 'A0' }, color: '#22aaff' },
+      { id: 'c-led-brillo-pin', start: { componentId: 'arduino-uno', pinName: '9' }, end: { componentId: 'r-led-brillo', pinName: '1' }, color: '#ffaa00' },
+      { id: 'c-led-brillo', start: { componentId: 'r-led-brillo', pinName: '2' }, end: { componentId: 'led-brillo', pinName: 'A' }, color: '#ffaa00' },
+      { id: 'c-led-brillo-gnd', start: { componentId: 'led-brillo', pinName: 'C' }, end: { componentId: 'arduino-uno', pinName: 'GND' }, color: '#000000' },
     ],
   },
   {
