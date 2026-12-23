@@ -10,17 +10,84 @@ on:
     branches: [ "moduva" ]
   workflow_dispatch:
 
+# El paquete NO debe quedar vinculado a este repositorio (que es público por la
+# AGPL): un paquete vinculado hereda la visibilidad del repositorio y sale
+# público. Por eso:
+#   - se publica con un token clásico (write:packages) guardado como secreto
+#     GHCR_TOKEN, no con GITHUB_TOKEN (que vincula el paquete al repositorio);
+#   - no se pone la etiqueta org.opencontainers.image.source (tampoco en el
+#     Dockerfile ni con metadata-action: se usan etiquetas escritas a mano);
+#   - antes de la imagen real se publica una imagen de prueba mínima con el mismo
+#     nombre y se comprueba que un visitante anónimo NO puede leerla.
+
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository_owner }}/simulador-moduva
 
 jobs:
+  prueba-privada:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - name: Comprobar que existe el secreto GHCR_TOKEN
+        env:
+          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
+        run: |
+          if [ -z "$GHCR_TOKEN" ]; then
+            echo "::error::Falta el secreto GHCR_TOKEN (token clásico con write:packages)."
+            exit 1
+          fi
+
+      - name: Preparar Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Entrar a GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GHCR_TOKEN }}
+
+      - name: Crear la imagen de prueba mínima
+        run: |
+          mkdir -p "$RUNNER_TEMP/prueba"
+          echo "Imagen de prueba de visibilidad. No contiene el simulador." > "$RUNNER_TEMP/prueba/LEEME.txt"
+          printf 'FROM scratch\nCOPY LEEME.txt /LEEME.txt\n' > "$RUNNER_TEMP/prueba/Dockerfile"
+
+      - name: Publicar la imagen de prueba (mismo nombre, etiqueta prueba)
+        uses: docker/build-push-action@v6
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: "false"
+        with:
+          context: ${{ runner.temp }}/prueba
+          push: true
+          provenance: false
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:prueba
+
+      - name: Comprobar que un visitante anónimo no puede leerla
+        run: |
+          set -u
+          nombre="${IMAGE_NAME}"
+          token=$(curl -fsS "https://ghcr.io/token?service=ghcr.io&scope=repository:${nombre}:pull" | python3 -c 'import sys, json; print(json.load(sys.stdin).get("token", ""))')
+          estado=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer ${token}" \
+            -H 'Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.oci.image.index.v1+json' \
+            "https://ghcr.io/v2/${nombre}/manifests/prueba")
+          echo "Lectura anónima del manifiesto: HTTP ${estado}"
+          if [ "${estado}" = "200" ]; then
+            echo "::error::El paquete es PÚBLICO. No se publica la imagen real. Cámbialo a privado en la página del paquete (o revisa que no esté vinculado al repositorio) y vuelve a ejecutar."
+            exit 1
+          fi
+
   imagen:
+    needs: prueba-privada
     runs-on: ubuntu-latest
     timeout-minutes: 180
     permissions:
       contents: read
-      packages: write
 
     steps:
       - name: Descargar el código
@@ -33,17 +100,8 @@ jobs:
         uses: docker/login-action@v3
         with:
           registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Etiquetas de la imagen
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          tags: |
-            type=raw,value=moduva
-            type=sha,format=short
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GHCR_TOKEN }}
 
       - name: Construir y publicar
         uses: docker/build-push-action@v6
@@ -55,12 +113,30 @@ jobs:
           file: Dockerfile.standalone
           platforms: linux/amd64
           push: true
+          provenance: false
           build-args: |
             VITE_MODUVA_MODE=true
           # La clave de los binarios de QEMU entra como secreto de BuildKit (no queda en la imagen ni en el historial).
           secrets: |
             qemu_license_key=${{ secrets.VELXIO_LICENSE_KEY }}
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          # Etiquetas escritas a mano: metadata-action añadiría org.opencontainers.image.source y vincularía el paquete al repositorio.
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:moduva
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Comprobar que la imagen real tampoco es pública
+        run: |
+          set -u
+          nombre="${IMAGE_NAME}"
+          token=$(curl -fsS "https://ghcr.io/token?service=ghcr.io&scope=repository:${nombre}:pull" | python3 -c 'import sys, json; print(json.load(sys.stdin).get("token", ""))')
+          estado=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer ${token}" \
+            -H 'Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.oci.image.index.v1+json' \
+            "https://ghcr.io/v2/${nombre}/manifests/moduva")
+          echo "Lectura anónima del manifiesto: HTTP ${estado}"
+          if [ "${estado}" = "200" ]; then
+            echo "::error::La imagen real quedó PÚBLICA. Cámbiala a privada en la página del paquete."
+            exit 1
+          fi
