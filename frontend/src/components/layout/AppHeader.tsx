@@ -10,6 +10,8 @@ import { blogUrlFor } from '../../i18n/path';
 import { trackVisitGitHub, trackVisitDiscord } from '../../utils/analytics';
 import { applyStripLayout, STRIP_BELOW_CLASS } from './headerStripFit';
 import './LanguageSwitcher.css';
+import { MODUVA_MODE } from '../../moduva/config';
+import { Branding } from '../../moduva/Branding';
 
 const GITHUB_URL = 'https://github.com/davidmonterocrespo24/velxio';
 const DISCORD_URL = 'https://discord.gg/3mARjJrh4E';
@@ -147,9 +149,13 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ editorMenu, editorToolbar 
               <rect x="9" y="9" width="6" height="6" />
               <path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4" />
             </svg>
-            <Link to={localize('/')} style={{ textDecoration: 'none', color: 'inherit' }}>
-              <span className="header-title">Velxio</span>
-            </Link>
+            {MODUVA_MODE ? (
+              <Branding />
+            ) : (
+              <Link to={localize('/')} style={{ textDecoration: 'none', color: 'inherit' }}>
+                <span className="header-title">Velxio</span>
+              </Link>
+            )}
           </div>
 
           {/* Main nav links (web only). The Tauri desktop build hides
@@ -202,6 +208,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ editorMenu, editorToolbar 
                 </a>
               </>
             )}
+            {!MODUVA_MODE && (
+              <>
             <a
               href={GITHUB_URL}
               target="_blank"
@@ -238,6 +246,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ editorMenu, editorToolbar 
               </svg>
               {t('header.nav.discord')}
             </a>
+              </>
+            )}
           </nav>
           )}
         </div>
@@ -258,10 +268,10 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ editorMenu, editorToolbar 
               (pro DarkSurface) — offering a switch that visibly does nothing
               would be worse than not offering one. */}
           <ThemeToggle className="header-theme-toggle" />
-          <LanguageSwitcher />
+          {!MODUVA_MODE && <LanguageSwitcher />}
 
           {/* Share button — visible when a project is loaded */}
-          {currentProject && samePath(location.pathname, localize('/editor')) && (
+          {!MODUVA_MODE && currentProject && samePath(location.pathname, localize('/editor')) && (
             <button
               onClick={() => setShowShareModal(true)}
               style={{

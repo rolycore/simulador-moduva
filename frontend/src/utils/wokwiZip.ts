@@ -14,6 +14,7 @@
 
 import JSZip from 'jszip';
 import type { Wire } from '../types/wire';
+import { exportReadme } from '../moduva/readme';
 
 // ── Type definitions ──────────────────────────────────────────────────────────
 
@@ -507,7 +508,7 @@ export async function exportToWokwiZip(
   zip.file('diagram.json', JSON.stringify(diagram, null, 2));
   zip.file(
     'wokwi-project.txt',
-    `Exported from Velxio\n\nSimulate this project on https://velxio.dev\n`,
+    exportReadme(),
   );
   if (libraries.length > 0) {
     zip.file(

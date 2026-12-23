@@ -16,13 +16,20 @@ import { i18n, loadLocale } from "./index";
 import { LOCALE_META, DEFAULT_LOCALE, type Locale } from "./config";
 import { getLocaleFromPath, switchLocale } from "./path";
 import { writeLocaleCookie } from "./cookie";
+import { moduvaLocaleRedirect } from "../moduva/locale";
 
 type Props = { children: ReactNode };
 
 export function LocaleSync({ children }: Props) {
-  const { pathname } = useLocation();
+  const { pathname, search, hash } = useLocation();
   const navigate = useNavigate();
   const target = getLocaleFromPath(pathname);
+
+  // Modo MODUVA: la interfaz es en español; las rutas sin prefijo van a /es/...
+  useEffect(() => {
+    const to = moduvaLocaleRedirect(pathname, search, hash);
+    if (to) navigate(to, { replace: true });
+  }, [pathname, search, hash, navigate]);
 
   // Locale switching for UI that lives OUTSIDE the Router: the pro account
   // menu is injected into its own React root, so it cannot call

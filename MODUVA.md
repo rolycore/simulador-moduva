@@ -26,6 +26,10 @@ Regla: en archivos del original solo se hacen ediciones mínimas de una línea (
 | Archivo del original | Edición |
 |---|---|
 | `frontend/src/components/ComponentPickerModal.tsx` | Cinco líneas: importar `MODUVA_MODE`, `limitToKit` e `isKitBoard`; filtrar piezas y placas, y ocultar los anuncios de pago cuando el modo MODUVA está activo. |
+| `frontend/src/components/layout/AppHeader.tsx` | Con modo MODUVA: muestra `Branding` en lugar de "Velxio" y oculta GitHub, Discord, selector de idioma y el botón Compartir. |
+| `frontend/src/i18n/LocaleSync.tsx` | Con modo MODUVA: lleva las rutas sin prefijo de idioma a `/es/...` (no se cambió `DEFAULT_LOCALE`, que Velxio usa como inglés sin prefijo). |
+| `frontend/src/components/editor/EditorMenuBar.tsx` | Con modo MODUVA: el menú Ayuda solo trae Ejemplos y Código fuente. |
+| `frontend/src/utils/wokwiZip.ts` | El texto de `wokwi-project.txt` del ZIP exportado sale de `exportReadme()` (sin mención a velxio.dev en modo MODUVA). |
 | (se añaden más filas a medida que se avanza) | |
 
 ## Remotos y ramas
@@ -66,3 +70,11 @@ npx --yes npm@11.21.1 install
 ```
 
 (`npm 10.9.9` falla con `Cannot read properties of null (reading 'edgesOut')` al resolver los peers de `vitest`.)
+
+## Llamadas a velxio.dev revisadas (Tarea 4)
+
+- **Analítica (Google Analytics):** `frontend/index.html` solo carga el script si el dominio es `velxio.dev`, `www.velxio.dev` o `tauri.localhost`. En cualquier otro dominio no envía nada. No requiere cambios.
+- **Noticias del servidor:** se apagan con `VELXIO_NEWS=off` (variable de entorno del contenedor).
+- **Anuncios del selector de piezas** que mandan a velxio.dev: ocultos en modo MODUVA (Tarea 3).
+- **Aplicación de escritorio** (`frontend/src/desktop/`): no entra en la compilación web.
+- **Metadatos SEO** (`DOMAIN = 'https://velxio.dev'` en `useSEO.ts`, `ExampleEditorPage.tsx`, etc.): son texto del `<head>` (canónicos), no hacen peticiones. Se dejan igual.

@@ -38,6 +38,8 @@ import {
   type EditorCommandId,
 } from '../../lib/editorCommands';
 import './EditorMenuBar.css';
+import { MODUVA_MODE } from '../../moduva/config';
+import { moduvaHelpItems } from '../../moduva/helpMenu';
 
 type Item =
   | {
@@ -197,7 +199,7 @@ export const EditorMenuBar: React.FC = () => {
     },
   ];
 
-  const helpItems: Item[] = [
+  const allHelpItems: Item[] = [
     // Only present once a post has been delivered — the announcement is a
     // toast now, and this is how it stays reachable after it retires.
     {
@@ -217,6 +219,7 @@ export const EditorMenuBar: React.FC = () => {
     { kind: 'link', href: DISCORD_URL, label: t('editor.menu.discord', 'Discord Community') },
     { kind: 'link', href: GITHUB_URL, label: t('editor.menu.github', 'GitHub Repository') },
   ];
+  const helpItems: Item[] = MODUVA_MODE ? (moduvaHelpItems(allHelpItems) as Item[]) : allHelpItems;
 
   // Undo/redo render specially above (live canvas history state); the rest
   // of Edit is the code editor's own actions. Everything view-shaped lives
