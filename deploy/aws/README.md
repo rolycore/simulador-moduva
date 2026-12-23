@@ -73,7 +73,7 @@ El contenedor solo escucha en `127.0.0.1:3080`. Publica el simulador con un prox
 Ejemplo con Caddy (obtiene y renueva el certificado solo):
 
 ```
-simulador.ejemplo.com {
+sim.cambridge.edu.pa {
     reverse_proxy 127.0.0.1:3080
 }
 ```
@@ -83,7 +83,7 @@ Si ya hay un nginx en el servidor:
 ```nginx
 server {
     listen 443 ssl http2;
-    server_name simulador.ejemplo.com;
+    server_name sim.cambridge.edu.pa;
     # ssl_certificate ...; ssl_certificate_key ...;
 
     location / {
@@ -106,8 +106,8 @@ server {
 Desde cualquier equipo con el repositorio:
 
 ```bash
-node scripts/check-headers.mjs https://simulador.ejemplo.com --origins "https://makerbulls-5s9l-omega.vercel.app"
-node scripts/compile-moduva-examples.mjs https://simulador.ejemplo.com
+node scripts/check-headers.mjs https://sim.cambridge.edu.pa --origins "https://makerbulls-5s9l-omega.vercel.app"
+node scripts/compile-moduva-examples.mjs https://sim.cambridge.edu.pa
 ```
 
 La primera comprueba la incrustación y los límites; la segunda compila los 28 proyectos.
@@ -169,11 +169,11 @@ aws ec2 run-instances --region us-east-2 --profile claude-deploy \
 ### Instalación
 
 1. **Imagen privada.** El paquete de GHCR se mantiene privado (los binarios de QEMU llevan licencia y no se redistribuyen). En una sesión interactiva de Session Manager, nunca en `send-command` (SSM guarda el historial de comandos), ejecuta `docker login ghcr.io -u <usuario> --password-stdin`, pega un token con permiso `read:packages` y cierra con Ctrl+D. Después de instalar, revoca ese token o déjalo con vencimiento corto.
-2. **DNS.** Crea el registro **A** `sim` → la IP elástica nueva, en Hostinger. Verifica con `nslookup sim.shalomsolutiontech.com`.
+2. **DNS.** Crea el registro **A** `sim` en la zona `cambridge.edu.pa` → `13.185.237.91` (IP elástica de la instancia `simulador-moduva`, `i-0649f6c5e35e039ba`). Verifica con `nslookup sim.cambridge.edu.pa`.
 3. **Instalar** (como root, por Session Manager):
    ```sh
    curl -fsSL https://raw.githubusercontent.com/rolycore/simulador-moduva/moduva/deploy/aws/instalar-instancia.sh -o instalar.sh
-   DOMINIO=sim.shalomsolutiontech.com CORREO_CERTBOT=<correo> bash instalar.sh
+   DOMINIO=sim.cambridge.edu.pa CORREO_CERTBOT=<correo> bash instalar.sh
    ```
    El script instala Docker, Nginx y Certbot, deja los archivos en `/opt/moduva`, levanta el contenedor con `c7i-2xlarge.env` (`MODUVA_ESP32_MAX=5`, 7 vCPU, 12 GiB), pide el certificado y activa el apagado automático.
 4. **Calentar la caché** de ESP32 (paso 3 de arriba) antes de la primera clase. Es la parte más lenta: se paga cómputo mientras dura, una sola vez.

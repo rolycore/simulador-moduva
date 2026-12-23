@@ -2,7 +2,7 @@
 # Instala el simulador MODUVA en una instancia Ubuntu 24.04 dedicada.
 # Se ejecuta como root, por SSM (AWS-RunShellScript) o desde una sesión del Session Manager.
 #
-#   DOMINIO=sim.ejemplo.com CORREO_CERTBOT=alguien@ejemplo.com bash instalar-instancia.sh
+#   DOMINIO=sim.cambridge.edu.pa CORREO_CERTBOT=<correo> bash instalar-instancia.sh
 #
 # Antes: el registro DNS A de DOMINIO debe apuntar a la IP elástica de la
 # instancia y los puertos 80 y 443 deben estar abiertos (Certbot valida por HTTP).
@@ -10,7 +10,7 @@
 # sesión en GHCR se hace aparte (README, paso 1) y este script se detiene si falta.
 set -euo pipefail
 
-: "${DOMINIO:?Falta DOMINIO (por ejemplo sim.ejemplo.com)}"
+: "${DOMINIO:?Falta DOMINIO (por ejemplo sim.cambridge.edu.pa)}"
 : "${CORREO_CERTBOT:?Falta CORREO_CERTBOT (avisos de vencimiento del certificado)}"
 RAMA="${RAMA:-moduva}"
 RAW="https://raw.githubusercontent.com/rolycore/simulador-moduva/${RAMA}/deploy/aws"
