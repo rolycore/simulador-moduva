@@ -1,0 +1,11 @@
+[Unit]
+Description=MODUVA: revisar cada 5 minutos si hay clase
+
+[Timer]
+# El primer aviso llega 5 minutos después de encender; el margen para que
+# alguien entre lo fija MODUVA_GRACE_MIN (45 minutos por omisión).
+OnBootSec=5min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target

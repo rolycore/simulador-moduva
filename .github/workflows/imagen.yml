@@ -57,6 +57,9 @@ jobs:
           push: true
           build-args: |
             VITE_MODUVA_MODE=true
+          # La clave de los binarios de QEMU entra como secreto de BuildKit (no queda en la imagen ni en el historial).
+          secrets: |
+            qemu_license_key=${{ secrets.VELXIO_LICENSE_KEY }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha

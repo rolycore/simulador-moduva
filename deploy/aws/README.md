@@ -135,3 +135,78 @@ Bajar los topes no requiere reconstruir la imagen:
 - En AWS Budgets crea una alerta de gasto mensual y otra de transferencia de datos de salida.
 - La transferencia es baja: el Uno corre en el navegador; el ESP32 transmite solo texto del Monitor Serial.
 - Durante la primera clase real, registra `docker stats` y contrasta con `sizing.md`.
+
+## Instancia dedicada, encendida solo en clase (c7i.2xlarge)
+
+Plan acordado: una instancia aparte de producción, con 8 vCPU y 16 GiB, para 3 a 5 simulaciones ESP32 a la vez. Se enciende para la clase y se apaga sola. **Nada de esto se ha ejecutado**: crear la instancia, la IP elástica y el rol de IAM necesita aprobación explícita.
+
+### Qué se crea (pendiente de aprobación)
+
+| Recurso | Valor |
+|---|---|
+| Región | us-east-2 |
+| AMI | Ubuntu 24.04 (parámetro público `/aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id`) |
+| Tipo | c7i.2xlarge |
+| Disco | gp3 de 40 GB, cifrado |
+| Metadatos | IMDSv2 obligatorio, sin par de llaves |
+| Acceso | Solo Session Manager (SSM). Rol con `AmazonSSMManagedInstanceCore`. Sin puerto 22. |
+| Security Group | Entrada 80 y 443 desde cualquier IP. Nada más. |
+| IP | Una IP elástica nueva (no la de producción) |
+| Apagado desde el sistema | `stop` (valor por omisión con EBS): apagar detiene, no elimina |
+
+```sh
+# Ejemplo (no ejecutar sin aprobación). Los IDs son marcadores.
+aws ec2 run-instances --region us-east-2 --profile claude-deploy \
+  --image-id resolve:ssm:/aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id \
+  --instance-type c7i.2xlarge \
+  --block-device-mappings 'DeviceName=/dev/sda1,Ebs={VolumeSize=40,VolumeType=gp3,Encrypted=true,DeleteOnTermination=true}' \
+  --metadata-options HttpTokens=required \
+  --iam-instance-profile Name=<perfil-ssm> --security-group-ids <sg-simulador> \
+  --instance-initiated-shutdown-behavior stop \
+  --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=simulador-moduva}]'
+```
+
+### Instalación
+
+1. **Imagen privada.** El paquete de GHCR se mantiene privado (los binarios de QEMU llevan licencia y no se redistribuyen). En una sesión interactiva de Session Manager, nunca en `send-command` (SSM guarda el historial de comandos), ejecuta `docker login ghcr.io -u <usuario> --password-stdin`, pega un token con permiso `read:packages` y cierra con Ctrl+D. Después de instalar, revoca ese token o déjalo con vencimiento corto.
+2. **DNS.** Crea el registro **A** `sim` → la IP elástica nueva, en Hostinger. Verifica con `nslookup sim.shalomsolutiontech.com`.
+3. **Instalar** (como root, por Session Manager):
+   ```sh
+   curl -fsSL https://raw.githubusercontent.com/rolycore/simulador-moduva/moduva/deploy/aws/instalar-instancia.sh -o instalar.sh
+   DOMINIO=sim.shalomsolutiontech.com CORREO_CERTBOT=<correo> bash instalar.sh
+   ```
+   El script instala Docker, Nginx y Certbot, deja los archivos en `/opt/moduva`, levanta el contenedor con `c7i-2xlarge.env` (`MODUVA_ESP32_MAX=5`, 7 vCPU, 12 GiB), pide el certificado y activa el apagado automático.
+4. **Calentar la caché** de ESP32 (paso 3 de arriba) antes de la primera clase. Es la parte más lenta: se paga cómputo mientras dura, una sola vez.
+5. **Ajustar** `MODUVA_FRAME_ANCESTORS` en `/opt/moduva/.env` al origen definitivo de MODUVA y repetir `docker compose up -d`.
+
+### Encender y apagar
+
+```sh
+aws ec2 start-instances --instance-ids <id> --region us-east-2 --profile claude-deploy   # antes de la clase (~2 min)
+aws ec2 stop-instances  --instance-ids <id> --region us-east-2 --profile claude-deploy   # al terminar, si no quieres esperar
+```
+
+El estado `stopped` conserva el disco y la IP, así que `sim.` sigue apuntando al mismo sitio.
+
+### Apagado automático
+
+`apagado-automatico.sh` corre cada 5 minutos (`moduva-apagado.timer`) y apaga la instancia con `shutdown -h +1` cuando:
+
+- pasan **30 minutos sin conexiones** al 443 después de haber habido clase (`MODUVA_IDLE_MIN`);
+- **nadie entra en 45 minutos** tras encender (`MODUVA_GRACE_MIN`), por si se encendió sin necesidad;
+- cumple **6 horas encendida** aunque haya conexiones (`MODUVA_MAX_HOURS`), por si se olvidó una pestaña abierta.
+
+Para cambiar los umbrales crea `/etc/moduva-apagado.env` con esas variables. Para probar sin apagar: `MODUVA_DRY_RUN=1 /opt/moduva/apagado-automatico.sh` y mira `journalctl -t moduva-apagado`. La lógica de decisión tiene prueba en `scripts/test-apagado.sh`.
+
+### Costo aproximado
+
+Precios **no verificados** (la cuenta no puede consultar la API de precios): comprueba en la calculadora de AWS antes de aprobar.
+
+| Concepto | USD al mes |
+|---|---|
+| Disco gp3 de 40 GB (encendida o apagada) | ~3,20 |
+| IP elástica (encendida o apagada) | ~3,65 |
+| Cómputo c7i.2xlarge (~0,36 USD/h) × horas de clase | 16 h → ~5,70 |
+| **Total nuevo** | **~12,60 con 16 h** |
+
+El servidor de producción actual ya usa ~28 de los 30 USD del presupuesto, así que este plan **supera el presupuesto actual** y requiere subirlo (~45 USD) o reducir horas.

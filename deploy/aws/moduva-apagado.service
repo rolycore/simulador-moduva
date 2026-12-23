@@ -1,0 +1,7 @@
+[Unit]
+Description=MODUVA: apagar la instancia cuando no hay clase
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/moduva-apagado.env
+ExecStart=/opt/moduva/apagado-automatico.sh
